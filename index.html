@@ -500,7 +500,7 @@ footer .fine{margin-top:10px; line-height:1.7}
         <h3>اللي واقف في طريق الشغل</h3>
         <div class="nums">
           <div><b>١٣٥</b><span>موقع اتفحص</span></div>
-          <div><b>٦٤</b><span>صفحة ديمو</span></div>
+          <div><b id="repDemos">٦٤</b><span>صفحة ديمو</span></div>
           <div><b>١٨</b><span>عيادة اتزارت</span></div>
           <div><b>١٣</b><span>شركة ردّت</span></div>
           <div class="hl"><b>١</b><span>عقد مدفوع</span></div>
@@ -548,9 +548,9 @@ footer .fine{margin-top:10px; line-height:1.7}
       <li class="fstage">
         <span class="fidx">٢</span>
         <div class="fmain">
-          <div class="frow"><b>ديمو جاهز</b><span class="fown">التصميم</span><span class="fnum">٨٢</span></div>
+          <div class="frow"><b>ديمو جاهز</b><span class="fown">التصميم</span><span class="fnum" id="fDemoNum">٨٢</span></div>
           <div class="fbar"><i style="width:68%"></i></div>
-          <div class="fnote">٦٤ صفحة ديمو + ١٨ موقع عيادة كامل · <span class="fconv">٦١ بالمئة من العملاء المحتملين عندهم ديمو</span></div>
+          <div class="fnote"><span id="fDemoNote">٦٤ صفحة ديمو + ١٨ موقع عيادة كامل</span> · <span class="fconv" id="fDemoConv">٦١ بالمئة من العملاء المحتملين عندهم ديمو</span></div>
         </div>
       </li>
 
@@ -1042,7 +1042,7 @@ const OFFICES=[
     id:'designer', name:'المصمم', icon:'pen', tone:'', num:'٦٤', unit:'صفحة ديمو',
     sub:'صفحات جاهزة تتعرض على العميل: عيادات، كافيهات، مطاعم، ورش، صيدليات',
     items:[
-      '٦٤ صفحة ديمو في مستودع واحد (كل صفحة ملف لوحدها)',
+      'صفحات ديمو في مستودع واحد (كل صفحة ملف لوحدها) — العدد بيتقرأ من GitHub مباشرة',
       '١٨ موقع عيادة كامل على titan-clinics.surge.sh، مع ZIP لكل عيادة',
       'موقع د. زياد خليل (تقويم أسنان) — أول موقع متسلّم لعميل دافع',
       'كل صفحة بتتبني على مشكلة حقيقية في النشاط، مش قالب فاضي'
@@ -1432,6 +1432,17 @@ if(location.search.indexOf('scrolltest')>-1){
     if(fap) fap.querySelector('span').textContent='السكرتير سجّل '+arPlural(x.appointments||0)+(x.clinics!=null?' على '+clinicsPlural(x.clinics):'')+' · حي '+clock();
     return true;
   }
+
+  /* demo pages — public repo tree */
+  getJSON('https://api.github.com/repos/abdallanai369-lgtm/titan-digital-demos/git/trees/main?recursive=1',9000).then(function(d){
+    var n=(d&&d.tree?d.tree:[]).filter(function(f){ return /\/index\.html$/.test(f.path); }).length;
+    if(!n) throw new Error('none');
+    setCard('designer', ar(n), 'صفحة ديمو', 'صفحات جاهزة تتعرض على العميل — العدد بيتقرأ من المستودع مباشرة', 'حي · '+clock(), true);
+    var rd=document.getElementById('repDemos'); if(rd) rd.textContent=ar(n);
+    var fn=document.getElementById('fDemoNum'); if(fn) fn.textContent=ar(n+18);
+    var fnt=document.getElementById('fDemoNote'); if(fnt) fnt.textContent=ar(n)+' صفحة ديمو + '+ar(18)+' موقع عيادة كامل';
+    var fc=document.getElementById('fDemoConv'); if(fc) fc.textContent=ar(Math.round((n+18)/135*100))+' بالمئة من العملاء المحتملين عندهم ديمو';
+  }).catch(function(){});
 
   /* GitHub — public API with CORS */
   getJSON(GH,6000).then(function(d){
