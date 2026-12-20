@@ -1112,9 +1112,14 @@ if(location.search.indexOf('scrolltest')>-1){
 /* ============ live data ============ */
 (function(){
   var qp=new URLSearchParams(location.search);
-  var AGG=qp.get('agg')||'https://titan-os-data.mamdabdallah8.workers.dev/api/summary';
+  var SRC={
+    agg: qp.get('agg')||'https://titan-os-data.mamdabdallah8.workers.dev/api/summary',
+    acc: 'https://titan-accountant.mamdabdallah8.workers.dev/api/public-summary',
+    sec: 'https://titan-secretary.mamdabdallah8.workers.dev/api/public-summary'
+  };
   var GH='https://api.github.com/users/abdallanai369-lgtm';
-  var live={gh:false,agg:false};
+  var live={gh:false,acc:false,sec:false};
+
   function ar(n){ return toAr(new Intl.NumberFormat('en-US').format(Math.round(Number(n)||0))); }
   function clock(){ var d=new Date(); return toAr(d.getHours()%12===0?12:d.getHours()%12)+':'+toAr(String(d.getMinutes()).padStart(2,'0'))+(d.getHours()<12?' ص':' م'); }
   function getJSON(url,ms){
@@ -1129,14 +1134,33 @@ if(location.search.indexOf('scrolltest')>-1){
     if(sub!=null){ var sb=c.querySelector('.sub'); if(sb) sb.textContent=sub; }
     var lv=c.querySelector('.lv'); if(lv&&badge){ lv.textContent=badge; lv.className='lv '+(on?'on':'off'); }
   }
-  function setBar(state,text){
+  function setBar(){
+    var all=live.gh&&live.acc&&live.sec, any=live.gh||live.acc||live.sec;
     var b=document.getElementById('livebar'); if(!b) return;
-    b.className='livebar '+state; b.querySelector('span').textContent=text;
+    var txt = all ? 'حي: كل الأرقام اللي ليها مصدر مفتوح بتتقرأ دلوقتي ('+clock()+')'
+            : any ? 'حي جزئي: اللي مصدره مفتوح بيتقرأ دلوقتي ('+clock()+')، والباقي متسجل بتاريخه'
+                  : 'الأرقام دي متسجلة يوم ٢٠ ديسمبر ٢٠٢٦ — هتتحدث لوحدها أول ما مصدرها يفتح';
+    b.className='livebar '+(any?'on':'off');
+    b.querySelector('span').textContent=txt;
   }
-  function mark(){
-    if(live.gh&&live.agg) setBar('on','حي: كل الأرقام بتتقرأ من مصدرها دلوقتي ('+clock()+')');
-    else if(live.gh||live.agg) setBar('on','حي جزئي: اللي عنده مصدر مفتوح بيتقرأ دلوقتي ('+clock()+')، والباقي متسجل بتاريخه');
-    else setBar('off','الأرقام دي متسجلة يوم ٢٠ ديسمبر ٢٠٢٦ — هتتحدث لوحدها أول ما مصدرها يفتح');
+
+  function applyAccountant(a){
+    if(!a || (a.net==null && a.income==null)) return false;
+    var net=(a.net!=null?a.net:(Number(a.income||0)-Number(a.expense||0)));
+    live.acc=true;
+    setCard('accountant', ar(net), 'جنيه',
+      'دخل '+ar(a.income||0)+' · مصروف '+ar(a.expense||0)+(a.txs!=null?' · '+ar(a.txs)+' حركة':''),
+      'حي · '+clock(), true);
+    var sn=document.getElementById('statNet'); if(sn) sn.textContent=ar(net);
+    return true;
+  }
+  function applySecretary(x){
+    if(!x || (x.appointments==null && x.clinics==null)) return false;
+    live.sec=true;
+    setCard('secretary', ar(x.appointments||0), 'ميعاد محجوز',
+      (x.clinics!=null?ar(x.clinics)+' عيادة على السيرفر':'سكرتير شغال على السيرفر')+' — دوس وجرّبه',
+      'حي · '+clock(), true);
+    return true;
   }
 
   /* GitHub — public API with CORS */
@@ -1144,34 +1168,25 @@ if(location.search.indexOf('scrolltest')>-1){
     if(!d||typeof d.public_repos!=='number') throw new Error('bad');
     live.gh=true;
     setCard('cto', ar(d.public_repos), 'مستودع', 'أنظمة كاملة شغالة، مش صفحات عرض — العدد بيتقرأ من GitHub مباشرة', 'حي', true);
-    mark();
-  }).catch(function(){ mark(); });
+    setBar();
+  }).catch(function(){ setBar(); });
 
-  /* aggregator — counts only, never names or numbers */
-  getJSON(AGG,6000).then(function(d){
-    var a=(d&&(d.accountant||d.accounting))||{}, s=(d&&d.secretary)||{};
-    if(!d||(!d.accountant&&!d.accounting&&!d.secretary)) throw new Error('bad');
-    live.agg=true;
-    if(a.net!=null||a.income!=null){
-      var net=(a.net!=null?a.net:(Number(a.income||0)-Number(a.expense||0)));
-      setCard('accountant', ar(net), 'جنيه',
-        'دخل '+ar(a.income||0)+' · مصروف '+ar(a.expense||0)+(a.txs!=null?' · '+ar(a.txs)+' حركة':''),
-        'حي · '+clock(), true);
-      var sn=document.getElementById('statNet'); if(sn) sn.textContent=ar(net);
-    }
-    if(s.appointments!=null||s.clinics!=null){
-      setCard('secretary', ar(s.appointments||0), 'ميعاد محجوز',
-        (s.clinics!=null?ar(s.clinics)+' عيادة على السيرفر':'سكرتير شغال على السيرفر')+' — دوس وجرّبه',
-        'حي · '+clock(), true);
-    }
-    mark();
-  }).catch(function(){ mark(); });
+  /* one aggregator, or each worker's own public summary */
+  getJSON(SRC.agg,6000).then(function(d){
+    if(!d) throw new Error('bad');
+    applyAccountant(d.accountant||d.accounting);
+    applySecretary(d.secretary);
+    setBar();
+  }).catch(function(){
+    getJSON(SRC.acc,6000).then(function(d){ applyAccountant(d); setBar(); }).catch(function(){ setBar(); });
+    getJSON(SRC.sec,6000).then(function(d){ applySecretary(d); setBar(); }).catch(function(){ setBar(); });
+  });
 
   ['researcher','designer','marketing','ops','memory','hr','office'].forEach(function(id){
     var lv=document.querySelector('.lv[data-lv="'+id+'"]');
     if(lv){ lv.textContent='٢٠ ديسمبر'; lv.className='lv off'; }
   });
-  setTimeout(mark,7000);
+  setTimeout(setBar,7000);
 })();
 
 /* real-UI interaction test (?autotest=1) */
