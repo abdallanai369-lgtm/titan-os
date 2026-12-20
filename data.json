@@ -1,0 +1,9 @@
+{
+  "updated_at": "2026-12-20T18:30:00+02:00",
+  "search": { "prospects": 101, "audited": 135 },
+  "design": { "demos": 65 },
+  "marketing": { "sent": 180, "replies": 13, "published": 16 },
+  "ops": { "open_tasks": 62 },
+  "memory": { "files": 80 },
+  "hr": { "agents_live": 22 }
+}
