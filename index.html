@@ -189,6 +189,17 @@ ul.blockers li::before{content:""; position:absolute; inset-inline-start:2px; to
   color:#cfe0ee; background:rgba(61,220,151,.07); border:1px solid rgba(61,220,151,.2)}
 .rep-out b{color:var(--mint)}
 
+.livebar{display:flex; align-items:center; gap:7px; font-size:11px; color:var(--dim2);
+  background:rgba(255,255,255,.025); border:1px solid var(--line); border-radius:11px;
+  padding:7px 11px; margin:-8px 0 18px}
+.livebar.on{color:#9fe8c6; border-color:rgba(61,220,151,.25); background:rgba(61,220,151,.06)}
+.livebar.off{color:#c8b083; border-color:rgba(240,194,116,.22); background:rgba(240,194,116,.05)}
+.livebar i{width:6px;height:6px;border-radius:50%;background:currentColor; flex:0 0 auto}
+.card .lv{position:absolute; top:11px; inset-inline-end:11px; font-size:8.5px; font-weight:800;
+  letter-spacing:.2px; padding:2px 6px; border-radius:99px; display:none; white-space:nowrap}
+.card .lv.on{display:block; color:#04140d; background:var(--mint)}
+.card .lv.off{display:block; color:#8b9caf; background:rgba(255,255,255,.05); border:1px solid var(--line2)}
+
 /* ---------- footer ---------- */
 footer{margin-top:26px; padding-top:18px; border-top:1px solid var(--line); color:var(--dim2); font-size:11.5px}
 footer .who{color:#c8d6e4; font-weight:700; font-size:13px; margin-bottom:3px}
@@ -351,10 +362,11 @@ footer .fine{margin-top:10px; line-height:1.7}
     <p class="lede">عشرة مكاتب بتشتغل مع بعض على شغلك: بحث، تصميم، برمجة، تسويق، حسابات، وسكرتير بيرد على العملاء بدالك. <b>دي مش فكرة على فيديو</b> — دي الشغل اللي ماشي فعلاً، بالأرقام.</p>
 
     <div class="stats">
-      <div class="stat"><b>١٠</b><span>مكاتب</span></div>
-      <div class="stat"><b>٦٠</b><span>مهمة شغالة</span></div>
-      <div class="stat"><b>٢٥٠٠</b><span>جنيه دخلت</span></div>
+      <div class="stat"><b id="statOffices">١٠</b><span>مكاتب</span></div>
+      <div class="stat"><b id="statTasks">٦٠</b><span>مهمة شغالة</span></div>
+      <div class="stat"><b id="statNet">٢٥٠٠</b><span>جنيه دخلت</span></div>
     </div>
+    <div class="livebar" id="livebar"><i class="dot pulse"></i><span>بجرّب أوصل لمصادر الأرقام…</span></div>
   </section>
 
 
@@ -842,11 +854,12 @@ const OFFICES=[
     id:'accountant', name:'المحاسب', icon:'wallet', tone:'green', num:'٢٥٠٠', unit:'جنيه',
     sub:'الفلوس اللي دخلت فعلاً — عميل واحد دفع لحد دلوقتي',
     items:[
-      'عقد موقع عيادة د. زياد خليل — تقويم أسنان، التجمع الخامس',
+      'الدخل والمصروف والصافي بيتقروا من نظام المحاسب على السيرفر (Cloudflare)',
+      'أول عقد مدفوع: موقع عيادة د. زياد خليل — تقويم أسنان، التجمع الخامس',
       '٢٥٠٠ جنيه مدفوعة بالكامل — ٤ ديسمبر ٢٠٢٦، إنستاباي',
       'التسعير بيتقال على واتساب، مش منشور على أي صفحة'
     ],
-    src:'المصدر: <b>عقد د. زياد خليل</b> — ٤ ديسمبر ٢٠٢٦'
+    src:'المصدر: <b>نظام المحاسب</b> (titan-accountant) + عقد د. زياد ٤ ديسمبر ٢٠٢٦'
   },
   {
     id:'secretary', name:'السكرتير', icon:'chat', tone:'green', num:'٢٤', unit:'ساعة',
@@ -900,7 +913,7 @@ OFFICES.forEach(o=>{
   b.className='card '+(o.tone||'');
   b.type='button';
   b.setAttribute('data-id',o.id);
-  b.innerHTML='<span class="ico">'+ICO[o.icon]+'</span>'+
+  b.innerHTML='<span class="lv" data-lv="'+o.id+'"></span><span class="ico">'+ICO[o.icon]+'</span>'+
     '<h4>'+o.name+'</h4>'+
     '<span class="num">'+o.num+'<small>'+o.unit+'</small></span>'+
     '<span class="sub">'+o.sub+'</span>';
@@ -1094,6 +1107,72 @@ if(location.search.indexOf('scrolltest')>-1){
     document.body.appendChild(pre);
   },3000);
 }
+
+
+/* ============ live data ============ */
+(function(){
+  var qp=new URLSearchParams(location.search);
+  var AGG=qp.get('agg')||'https://titan-os-data.mamdabdallah8.workers.dev/api/summary';
+  var GH='https://api.github.com/users/abdallanai369-lgtm';
+  var live={gh:false,agg:false};
+  function ar(n){ return toAr(new Intl.NumberFormat('en-US').format(Math.round(Number(n)||0))); }
+  function clock(){ var d=new Date(); return toAr(d.getHours()%12===0?12:d.getHours()%12)+':'+toAr(String(d.getMinutes()).padStart(2,'0'))+(d.getHours()<12?' ص':' م'); }
+  function getJSON(url,ms){
+    var c=new AbortController(), t=setTimeout(function(){c.abort();},ms||6000);
+    return fetch(url,{signal:c.signal,cache:'no-store',headers:{'accept':'application/json'}})
+      .then(function(r){ if(!r.ok) throw new Error('HTTP '+r.status); return r.json(); })
+      .then(function(d){ clearTimeout(t); return d; }, function(e){ clearTimeout(t); throw e; });
+  }
+  function setCard(id,num,unit,sub,badge,on){
+    var c=document.querySelector('.card[data-id="'+id+'"]'); if(!c) return;
+    var n=c.querySelector('.num'); if(num!=null) n.innerHTML=num+'<small>'+unit+'</small>';
+    if(sub!=null){ var sb=c.querySelector('.sub'); if(sb) sb.textContent=sub; }
+    var lv=c.querySelector('.lv'); if(lv&&badge){ lv.textContent=badge; lv.className='lv '+(on?'on':'off'); }
+  }
+  function setBar(state,text){
+    var b=document.getElementById('livebar'); if(!b) return;
+    b.className='livebar '+state; b.querySelector('span').textContent=text;
+  }
+  function mark(){
+    if(live.gh&&live.agg) setBar('on','حي: كل الأرقام بتتقرأ من مصدرها دلوقتي ('+clock()+')');
+    else if(live.gh||live.agg) setBar('on','حي جزئي: اللي عنده مصدر مفتوح بيتقرأ دلوقتي ('+clock()+')، والباقي متسجل بتاريخه');
+    else setBar('off','الأرقام دي متسجلة يوم ٢٠ ديسمبر ٢٠٢٦ — هتتحدث لوحدها أول ما مصدرها يفتح');
+  }
+
+  /* GitHub — public API with CORS */
+  getJSON(GH,6000).then(function(d){
+    if(!d||typeof d.public_repos!=='number') throw new Error('bad');
+    live.gh=true;
+    setCard('cto', ar(d.public_repos), 'مستودع', 'أنظمة كاملة شغالة، مش صفحات عرض — العدد بيتقرأ من GitHub مباشرة', 'حي', true);
+    mark();
+  }).catch(function(){ mark(); });
+
+  /* aggregator — counts only, never names or numbers */
+  getJSON(AGG,6000).then(function(d){
+    var a=(d&&(d.accountant||d.accounting))||{}, s=(d&&d.secretary)||{};
+    if(!d||(!d.accountant&&!d.accounting&&!d.secretary)) throw new Error('bad');
+    live.agg=true;
+    if(a.net!=null||a.income!=null){
+      var net=(a.net!=null?a.net:(Number(a.income||0)-Number(a.expense||0)));
+      setCard('accountant', ar(net), 'جنيه',
+        'دخل '+ar(a.income||0)+' · مصروف '+ar(a.expense||0)+(a.txs!=null?' · '+ar(a.txs)+' حركة':''),
+        'حي · '+clock(), true);
+      var sn=document.getElementById('statNet'); if(sn) sn.textContent=ar(net);
+    }
+    if(s.appointments!=null||s.clinics!=null){
+      setCard('secretary', ar(s.appointments||0), 'ميعاد محجوز',
+        (s.clinics!=null?ar(s.clinics)+' عيادة على السيرفر':'سكرتير شغال على السيرفر')+' — دوس وجرّبه',
+        'حي · '+clock(), true);
+    }
+    mark();
+  }).catch(function(){ mark(); });
+
+  ['researcher','designer','marketing','ops','memory','hr','office'].forEach(function(id){
+    var lv=document.querySelector('.lv[data-lv="'+id+'"]');
+    if(lv){ lv.textContent='٢٠ ديسمبر'; lv.className='lv off'; }
+  });
+  setTimeout(mark,7000);
+})();
 
 /* real-UI interaction test (?autotest=1) */
 if(location.search.indexOf('autotest')>-1){
