@@ -1,9 +1,31 @@
 {
-  "updated_at": "2026-12-20T18:30:00+02:00",
-  "search": { "prospects": 101, "audited": 135 },
-  "design": { "demos": 65 },
-  "marketing": { "published": 16 },
-  "ops": { "open_tasks": 62 },
-  "memory": { "files": 80 },
-  "hr": { "agents_live": 22 }
+  "updated_at": "2026-12-20T19:15:00+02:00",
+  "search": {
+    "prospects": 101,
+    "audited": 135
+  },
+  "design": {
+    "demos": 65
+  },
+  "marketing": {
+    "published": 16
+  },
+  "ops": {
+    "open_tasks": 62
+  },
+  "memory": {
+    "files": 80
+  },
+  "hr": {
+    "agents_live": 22
+  },
+  "expert": {
+    "assets": 6,
+    "repos": 3,
+    "files": 79,
+    "source_copy_files": 50,
+    "open_items": 2,
+    "automation_pct": 71,
+    "last_worked_at": "2026-12-20T19:05:00+02:00"
+  }
 }

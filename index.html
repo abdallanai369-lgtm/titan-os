@@ -1066,15 +1066,16 @@ const OFFICES=[
     src:'المصدر: <b>GitHub abdallanai369-lgtm</b> — عدد المستودعات بيتقرأ من GitHub مباشرة'
   },
   {
-    id:'expert', name:'الخبير التقني', icon:'code', tone:'gold', num:'١٢', unit:'الدور',
-    sub:'بيقرا الطلب ويبني اللي محتاجه: تطبيق، موقع، نظام، أو ربط — ويعدّل على الشغل القديم بدل تكرار القوالب',
+    id:'expert', name:'الخبير التقني', icon:'code', tone:'gold', num:'٦', unit:'أصل اتجرد',
+    sub:'الدور ١٢ · جرد ٦ أصول شغالة، ٣ ريبوهات خاصة (٧٩ ملف)، ونسخة مصدر كاملة لموقع د. زياد (٥٠ ملف)',
     items:[
       'الدور رقم ١٢ في الشركة: مسؤول البناء التقني لأي طلب جديد',
-      'بياخد احتياج العميل زي ما هو ويحوّله لبناء: تطبيق أندرويد، موقع، نظام إدارة، أو ربط بين أنظمتين',
-      'بيعدّل ويضيف على الشغل اللي اتبنى قبل كده (المحاسب، السكرتير، المواقع) بدل ما يعيد بناء قالب جديد',
-      'لسه مفيش رقم ليه — أول ما يبني أول حاجة، رقمها وتاريخها يتحطوا هنا'
+      'جرد تقني كامل لـ٦ أصول شغالة: drziadkhalil.com، ١٨ موقع عيادة، السكرتير، المحاسب، TITAN FIX، مكتب تيتان',
+      'نسخة مصدر كاملة لموقع د. زياد: ٥٠ ملف',
+      '٣ ريبوهات خاصة على GitHub: drziadkhalil-site (٥٠ ملف)، titan-secretary (١٧ ملف)، titan-accountant (١٢ ملف)',
+      'لسه مفتوح: مزامنة TITAN FIX (مستنية كود دخول كلاودفلير) + أول بناء لعميل حقيقي'
     ],
-    src:'<b>الدور ١٢</b> — اتضاف ٢٠ ديسمبر ٢٠٢٦ بقرار صاحب الشركة · مفيش رقم متسجل ليه لحد دلوقتي'
+    src:'<b>الدور ١٢</b> — شغله الحقيقي: ٦ أصول + ٣ ريبوهات (٧٩ ملف) + نسخة مصدر ٥٠ ملف · آخر مرة اشتغل ٢٠ ديسمبر ٢٠٢٦، ٧:٠٥ م'
   },
   {
     id:'marketing', name:'التسويق', icon:'mega', tone:'', num:'١٦', unit:'فيديو منشور',
@@ -1696,7 +1697,15 @@ if(location.search.indexOf('selftest')>-1){
     drow('التشغيل', function(d){ return d.ops && d.ops.open_tasks; }, 'مهمة مفتوحة'),
     drow('الذاكرة', function(d){ return d.memory && d.memory.files; }, 'ملف'),
     drow('الـ HR', function(d){ return d.hr && d.hr.agents_live; }, 'وكيل شغال الأسبوع ده'),
-    {name:'الخبير التقني (الدور ١٢)', fixed:{ok:false, ev:'الدور اتضاف ٢٠ ديسمبر — لسه ما بناش حاجة، فمفيش رقم', need:'ينقصه: أول بناء حقيقي + رقمه يتسجل في data.json'}}
+    {name:'الخبير التقني (الدور ١٢)', run:function(){
+      return get(DATA_URL,8000).then(function(x){
+        if(x.status!==200) return {ok:false, ev:'ملف الأرقام رد HTTP '+nm(x.status), need:'ينقصه: data.json على main'};
+        var d; try{ d=JSON.parse(x.body); }catch(e){ return {ok:false, ev:'ملف الأرقام مش مقروء', need:'ينقصه: data.json سليم'}; }
+        var e=d.expert;
+        if(!e||e.assets==null) return {ok:false, ev:'الملف موجود بس مفيش أرقام للخبير التقني', need:'ينقصه: قسم expert في data.json'};
+        return {ok:true, ev:'data.json · '+nm(e.assets)+' أصل اتجرد · '+nm(e.repos)+' ريبو ('+nm(e.files)+' ملف) · أتمتة '+nm(e.automation_pct)+' بالمئة'+(d.updated_at?' · آخر تحديث '+stamp(d.updated_at):'')};
+      }).catch(function(){ return {ok:false, ev:'مفيش رد من data.json', need:'ينقصه: data.json على main'}; });
+    }}
   ];
 
   function row(name){
