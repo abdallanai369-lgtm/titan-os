@@ -200,6 +200,40 @@ ul.blockers li::before{content:""; position:absolute; inset-inline-start:2px; to
 .card .lv.on{display:block; color:#04140d; background:var(--mint)}
 .card .lv.off{display:block; color:#8b9caf; background:rgba(255,255,255,.05); border:1px solid var(--line2)}
 
+/* ---------- money funnel ---------- */
+.funnel{margin:6px 0 24px; border:1px solid var(--line); border-radius:22px; padding:18px 16px;
+  background:linear-gradient(180deg, rgba(240,194,116,.06), rgba(255,255,255,.012) 45%, rgba(255,255,255,0));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.04)}
+.funnel h2{font-size:18px; margin:8px 0 0; font-weight:900; line-height:1.5}
+.fstages{list-style:none; margin:16px 0 0; padding:0; display:flex; flex-direction:column; gap:9px; counter-reset:f}
+.fstage{display:flex; gap:10px; background:#0a1119; border:1px solid #18222e; border-radius:14px; padding:10px 11px}
+.fstage.last{border-color:#3a2a1e; background:linear-gradient(180deg, rgba(240,194,116,.07), #0a1119)}
+.fidx{flex:0 0 auto; width:22px; height:22px; border-radius:7px; display:grid; place-items:center;
+  font-size:11px; font-weight:800; color:#9fb2c4; background:rgba(255,255,255,.05); border:1px solid var(--line2)}
+.fstage.last .fidx{color:#04140d; background:var(--gold); border-color:var(--gold)}
+.fmain{flex:1; min-width:0}
+.frow{display:flex; align-items:baseline; gap:8px; flex-wrap:wrap}
+.frow b{font-size:13.5px; font-weight:800; color:#e6eef7}
+.fown{font-size:9.5px; font-weight:700; color:#8fb9ff; background:rgba(91,156,255,.10);
+  border:1px solid rgba(91,156,255,.22); padding:2px 7px; border-radius:99px}
+.fnum{margin-inline-start:auto; font-size:17px; font-weight:900; letter-spacing:-.3px}
+.fstage.last .fnum{color:var(--gold)}
+.fbar{height:4px; border-radius:99px; background:rgba(255,255,255,.05); margin:7px 0 6px; overflow:hidden}
+.fbar i{display:block; height:100%; border-radius:99px;
+  background:linear-gradient(90deg,#2fc384,#3ddc97); opacity:.85}
+.fstage.last .fbar i{background:linear-gradient(90deg,#b98d3f,#f0c274)}
+.fnote{font-size:10.5px; color:var(--dim2); line-height:1.65}
+.fconv{color:#9fb2c4; font-weight:700}
+.flive{display:flex; align-items:center; gap:5px; margin-top:6px; font-size:10px; font-weight:700; color:#9fe8c6}
+.flive i{width:5px; height:5px; border-radius:50%; background:var(--mint); flex:0 0 auto}
+.fmoney{margin-top:14px; padding:16px 14px; border-radius:18px; text-align:center;
+  background:radial-gradient(400px 160px at 50% -30%, rgba(240,194,116,.22), transparent 70%), #0b1119;
+  border:1px solid #3a2a1e}
+.fm-lab{display:block; font-size:11px; font-weight:800; color:#d9bd8c; margin-bottom:2px}
+.fmoney b{font-size:38px; font-weight:900; letter-spacing:-1px; color:#fff; line-height:1.15}
+.fm-cur{font-size:14px; font-weight:800; color:var(--gold); margin-inline-start:6px}
+.fm-sub{display:block; font-size:10.5px; color:var(--dim2); margin-top:6px}
+
 /* ---------- footer ---------- */
 footer{margin-top:26px; padding-top:18px; border-top:1px solid var(--line); color:var(--dim2); font-size:11.5px}
 footer .who{color:#c8d6e4; font-weight:700; font-size:13px; margin-bottom:3px}
@@ -417,6 +451,86 @@ footer .fine{margin-top:10px; line-height:1.7}
         اتكلم مع السكرتير
       </button>
       <span class="mini">نموذج تجريبي · المواعيد على الجهاز</span>
+    </div>
+  </section>
+
+  <section class="funnel" id="funnel">
+    <span class="kicker">قمع الفلوس · من عميل محتمل لجنيه في الجيب</span>
+    <h2>كل مكتب بيسلّم اللي بعده. الرقم اللي تحت هو اللي يهم.</h2>
+    <p class="rep-lede">سبع مراحل، وكل مرحلة ليها رقمها ومسؤولها. الأرقام من سجل الشغل وليست تقديرات، واللي مش معروف مكتوب «غير معروف» مش صفر.</p>
+
+    <ol class="fstages">
+      <li class="fstage">
+        <span class="fidx">١</span>
+        <div class="fmain">
+          <div class="frow"><b>عميل محتمل</b><span class="fown">البحث</span><span class="fnum">١٣٥</span></div>
+          <div class="fbar"><i style="width:87%"></i></div>
+          <div class="fnote">موقع شركة اتفحص لحد ٢٠ ديسمبر · وفيه ١٠١ نشاط جديد من غير موقع في مسار تاني</div>
+        </div>
+      </li>
+
+      <li class="fstage">
+        <span class="fidx">٢</span>
+        <div class="fmain">
+          <div class="frow"><b>ديمو جاهز</b><span class="fown">التصميم</span><span class="fnum">٨٢</span></div>
+          <div class="fbar"><i style="width:68%"></i></div>
+          <div class="fnote">٦٤ صفحة ديمو + ١٨ موقع عيادة كامل · <span class="fconv">٦١٪ من العملاء المحتملين عندهم ديمو</span></div>
+        </div>
+      </li>
+
+      <li class="fstage">
+        <span class="fidx">٣</span>
+        <div class="fmain">
+          <div class="frow"><b>رسالة اتبعتت</b><span class="fown">التسويق</span><span class="fnum">١٨٠</span></div>
+          <div class="fbar"><i style="width:100%"></i></div>
+          <div class="fnote">تقريبًا: مجموع الدفعات المسجلة من ٣ إلى ٢٠ ديسمبر · <span class="fconv">حوالي ٢٫٢ رسالة لكل ديمو (فيه متابعات)</span></div>
+        </div>
+      </li>
+
+      <li class="fstage">
+        <span class="fidx">٤</span>
+        <div class="fmain">
+          <div class="frow"><b>رد</b><span class="fown">التسويق</span><span class="fnum">١٣</span></div>
+          <div class="fbar"><i style="width:27%"></i></div>
+          <div class="fnote">شركة ردّت بأي رد، منهم ردود آلية وقصيرة · <span class="fconv">٧٪ من الرسايل</span></div>
+        </div>
+      </li>
+
+      <li class="fstage">
+        <span class="fidx">٥</span>
+        <div class="fmain">
+          <div class="frow"><b>ميعاد / اجتماع</b><span class="fown">السكرتير</span><span class="fnum">١٨</span></div>
+          <div class="fbar"><i style="width:32%"></i></div>
+          <div class="fnote">زيارة ميدانية في جولة الأحد ١٣ ديسمبر · <span class="fconv">غير معروف كنسبة: الزيارات جت من قايمة الجولة مش من الردود</span></div>
+          <div class="flive" id="fAppts"><i class="dot"></i><span>السكرتير على السيرفر: بيتقرأ…</span></div>
+        </div>
+      </li>
+
+      <li class="fstage">
+        <span class="fidx">٦</span>
+        <div class="fmain">
+          <div class="frow"><b>اتفاق</b><span class="fown">التشغيل</span><span class="fnum">١</span></div>
+          <div class="fbar"><i style="width:8%"></i></div>
+          <div class="fnote">عقد موقع واحد موقّع (عيادة د. زياد — ٤ ديسمبر) · <span class="fconv">٦٪ من الزيارات</span></div>
+        </div>
+      </li>
+
+      <li class="fstage last">
+        <span class="fidx">٧</span>
+        <div class="fmain">
+          <div class="frow"><b>فلوس دخلت</b><span class="fown">المحاسب</span><span class="fnum" id="fMoney">٢٥٠٠</span></div>
+          <div class="fbar"><i style="width:100%"></i></div>
+          <div class="fnote">من نظام المحاسب على السيرفر · <span class="fconv">١٠٠٪ من الاتفاقات</span></div>
+          <div class="flive" id="fAcc"><i class="dot"></i><span>المحاسب: بيتقرأ…</span></div>
+        </div>
+      </li>
+    </ol>
+
+    <div class="fmoney">
+      <span class="fm-lab">الفلوس الداخلة</span>
+      <b id="fmBig">٢٥٠٠</b>
+      <span class="fm-cur">جنيه</span>
+      <span class="fm-sub" id="fmSub">الصافي بعد المصروف: بيتقرأ من المحاسب…</span>
     </div>
   </section>
 
@@ -1157,6 +1271,11 @@ if(location.search.indexOf('scrolltest')>-1){
       'دخل '+arMoney(a.income||0)+' · مصروف '+arMoney(a.expense||0)+(a.txs!=null?' · '+ar(a.txs)+' حركة':''),
       'حي · '+clock(), true);
     var sn=document.getElementById('statNet'); if(sn) sn.textContent=arMoney(net);
+    var fm=document.getElementById('fMoney'); if(fm) fm.textContent=arMoney(a.income!=null?a.income:net);
+    var fb=document.getElementById('fmBig'); if(fb) fb.textContent=arMoney(a.income!=null?a.income:net);
+    var fs=document.getElementById('fmSub');
+    if(fs) fs.textContent='الصافي بعد المصروف: '+arMoney(net)+' · دخل '+arMoney(a.income||0)+' · مصروف '+arMoney(a.expense||0)+(a.txs!=null?' · '+ar(a.txs)+' حركة':'');
+    var fa=document.getElementById('fAcc'); if(fa) fa.querySelector('span').textContent='المحاسب على السيرفر · حي '+clock();
     return true;
   }
   function applySecretary(x){
@@ -1165,6 +1284,8 @@ if(location.search.indexOf('scrolltest')>-1){
     setCard('secretary', ar(x.appointments||0), 'ميعاد محجوز',
       (x.clinics!=null?ar(x.clinics)+' عيادة على السيرفر':'سكرتير شغال على السيرفر')+' — دوس وجرّبه',
       'حي · '+clock(), true);
+    var fap=document.getElementById('fAppts');
+    if(fap) fap.querySelector('span').textContent='السكرتير سجّل '+ar(x.appointments||0)+' ميعاد'+(x.clinics!=null?' على '+ar(x.clinics)+' عيادة':'')+' · حي '+clock();
     return true;
   }
 
