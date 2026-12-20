@@ -217,6 +217,7 @@ ul.blockers li::before{content:""; position:absolute; inset-inline-start:2px; to
 .fown{font-size:9.5px; font-weight:700; color:#8fb9ff; background:rgba(91,156,255,.10);
   border:1px solid rgba(91,156,255,.22); padding:2px 7px; border-radius:99px}
 .fnum{margin-inline-start:auto; font-size:17px; font-weight:900; letter-spacing:-.3px}
+.fnum.tbd{font-size:12px; font-weight:800; color:#d9bd8c; letter-spacing:0}
 .fstage.last .fnum{color:var(--gold)}
 .fbar{height:4px; border-radius:99px; background:rgba(255,255,255,.05); margin:7px 0 6px; overflow:hidden}
 .fbar i{display:block; height:100%; border-radius:99px;
@@ -558,9 +559,9 @@ footer .fine{margin-top:10px; line-height:1.7}
       <li class="fstage">
         <span class="fidx">٣</span>
         <div class="fmain">
-          <div class="frow"><b>رسالة اتبعتت</b><span class="fown">التسويق</span><span class="fnum" id="fSent">١٨٠</span></div>
-          <div class="fbar"><i style="width:100%"></i></div>
-          <div class="fnote">تقريبًا: مجموع الدفعات المسجلة من ٣ إلى ٢٠ ديسمبر · <span class="fconv">حوالي ٢٫٢ رسالة لكل ديمو (فيه متابعات)</span></div>
+          <div class="frow"><b>رسالة اتبعتت</b><span class="fown">التسويق</span><span class="fnum tbd" id="fSent">غير مقاس</span></div>
+          <div class="fbar" hidden><i style="width:0"></i></div>
+          <div class="fnote">وكيل الإرسال لسه بيعدّ دفعات الحملة · <span class="fconv">مفيش رقم ولا نسبة محسوبة دلوقتي — بيتم العد بكره</span></div>
           <div class="flive" id="fOut"><i class="dot"></i><span>وكيل الإرسال: بيتقرأ…</span></div>
         </div>
       </li>
@@ -568,9 +569,9 @@ footer .fine{margin-top:10px; line-height:1.7}
       <li class="fstage">
         <span class="fidx">٤</span>
         <div class="fmain">
-          <div class="frow"><b>رد</b><span class="fown">التسويق</span><span class="fnum" id="fReply">١٣</span></div>
-          <div class="fbar"><i style="width:27%"></i></div>
-          <div class="fnote">شركة ردّت بأي رد، منهم ردود آلية وقصيرة · <span class="fconv">٧ بالمئة من الرسايل</span></div>
+          <div class="frow"><b>رد</b><span class="fown">التسويق</span><span class="fnum tbd" id="fReply">غير مقاس</span></div>
+          <div class="fbar" hidden><i style="width:0"></i></div>
+          <div class="fnote">الردود بتتعد من وكيل الإرسال · <span class="fconv">مفيش رقم ولا نسبة محسوبة دلوقتي — بيتم العد بكره</span></div>
         </div>
       </li>
 
@@ -1467,8 +1468,6 @@ if(location.search.indexOf('scrolltest')>-1){
     }
     if(d.marketing){
       if(d.marketing.published!=null) setCard('marketing', ar(d.marketing.published), 'فيديو منشور', null, badge, true);
-      var fs=document.getElementById('fSent'); if(fs&&d.marketing.sent!=null) fs.textContent=ar(d.marketing.sent);
-      var fr=document.getElementById('fReply'); if(fr&&d.marketing.replies!=null) fr.textContent=ar(d.marketing.replies);
     }
     if(d.ops&&d.ops.open_tasks!=null){
       setCard('ops', ar(d.ops.open_tasks), 'مهمة مفتوحة', null, badge, true);
@@ -1490,8 +1489,8 @@ if(location.search.indexOf('scrolltest')>-1){
   /* outreach.json — sending agent */
   getJSON('https://raw.githubusercontent.com/abdallanai369-lgtm/titan-os/main/outreach.json',8000).then(function(d){
     if(!d || typeof d!=='object') throw new Error('bad');
-    var fs=document.getElementById('fSent'); if(fs && d.sent_total!=null) fs.textContent=ar(d.sent_total);
-    var fr=document.getElementById('fReply'); if(fr && d.replies_total!=null) fr.textContent=ar(d.replies_total);
+    var fs=document.getElementById('fSent'); if(fs && d.sent_total!=null){ fs.textContent=ar(d.sent_total); fs.className='fnum'; var fbar=fs.closest('.fstage').querySelector('.fbar'); if(fbar) fbar.hidden=false; }
+    var fr=document.getElementById('fReply'); if(fr && d.replies_total!=null){ fr.textContent=ar(d.replies_total); fr.className='fnum'; }
     var fo=document.getElementById('fOut');
     if(fo){
       var t='وكيل الإرسال · حي '+clock();
