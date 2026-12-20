@@ -369,6 +369,46 @@ footer .fine{margin-top:10px; line-height:1.7}
 .toast div{background:#12261d; border:1px solid #2b6b4f; color:#bff5db; font-size:12.5px; font-weight:700;
   padding:10px 16px; border-radius:12px; box-shadow:0 18px 40px -20px #000; animation:pop .2s ease}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+/* ---------- prices ---------- */
+.prices{margin:6px 0 24px; border:1px solid var(--line); border-radius:22px; padding:18px 16px;
+  background:linear-gradient(180deg, rgba(91,156,255,.055), rgba(255,255,255,.012) 45%, rgba(255,255,255,0));}
+.prices h2{font-size:18px; margin:8px 0 0; font-weight:900; line-height:1.5}
+.ptiers{display:grid; gap:12px; margin-top:16px}
+@media(min-width:680px){ .ptiers{grid-template-columns:1fr 1fr; align-items:start} }
+.ptier{background:#0a1119; border:1px solid #18222e; border-radius:16px; overflow:hidden}
+.ptier-head{display:flex; align-items:center; justify-content:space-between; gap:8px; padding:12px 13px;
+  background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.012)); border-bottom:1px solid #18222e}
+.ptier-head b{display:block; font-size:14px; font-weight:900; line-height:1.4}
+.ptier-head span{display:block; font-size:10.5px; color:var(--dim2); margin-top:1px}
+.ptag{flex:0 0 auto; font-size:9.5px; font-weight:800; color:#04140d; background:var(--mint); padding:3px 9px; border-radius:99px}
+.ptag.alt{background:var(--blue); color:#04101f}
+.plist{list-style:none; margin:0; padding:0}
+.plist li{display:flex; align-items:center; justify-content:space-between; gap:10px; padding:11px 13px; border-bottom:1px solid rgba(255,255,255,.05)}
+.plist li:last-child{border-bottom:0}
+.pname{font-size:13px; font-weight:700; color:#dbe6f2; min-width:0; line-height:1.5}
+.pname em{display:block; font-style:normal; font-size:10.5px; font-weight:600; color:var(--dim2); margin-top:2px}
+.pval{flex:0 0 auto; display:flex; align-items:baseline; gap:5px; font-size:23px; font-weight:900;
+  letter-spacing:-.6px; color:#fff; white-space:nowrap; line-height:1.2}
+.pval i{font-size:10px; font-weight:700; color:var(--gold); font-style:normal; letter-spacing:0}
+.pbest{background:linear-gradient(270deg, rgba(240,194,116,.10), transparent 72%)}
+.pbest .pval{color:var(--gold)}
+.pmulti{flex:0 0 auto; display:flex; align-items:baseline; gap:5px; white-space:nowrap}
+.pmulti b{font-size:18px; font-weight:900; color:#fff; letter-spacing:-.4px}
+.pmulti s{font-size:12px; font-weight:700; color:var(--dim2); text-decoration:none}
+.pmulti i{font-size:9.5px; font-weight:700; color:var(--gold); font-style:normal; margin-inline-start:2px}
+.pfoot{margin-top:14px; padding:13px 14px; border-radius:15px; background:#0a1119; border:1px solid #18222e}
+.pfoot b{display:block; font-size:12.5px; font-weight:900; color:#e6eef7}
+.pfoot span{display:block; font-size:10.5px; color:var(--dim2); margin-top:4px; line-height:1.7}
+.pcta{display:block; text-align:center; margin-top:12px; padding:12px; border-radius:13px;
+  font-size:13.5px; font-weight:900; text-decoration:none; color:#04140d;
+  background:linear-gradient(180deg,#45e3a0,#2fc384); border:1px solid #1f8f62}
+.mtab{width:100%; border-collapse:collapse; font-size:11.5px}
+.mtab th{text-align:right; font-size:10px; font-weight:800; color:var(--dim2); padding:6px 4px; border-bottom:1px solid var(--line2)}
+.mtab td{padding:8px 4px; border-bottom:1px solid rgba(255,255,255,.05); vertical-align:top}
+.mtab td.n{font-weight:900; color:#fff; white-space:nowrap}
+.mtab tr:last-child td{border-bottom:0}
+.sheet li.tabwrap{padding:2px 0 0; border-bottom:0; display:block}
+.sheet li.tabwrap::before{display:none}
 </style>
 </head>
 <body>
@@ -531,6 +571,50 @@ footer .fine{margin-top:10px; line-height:1.7}
       <b id="fmBig">٢٥٠٠</b>
       <span class="fm-cur">جنيه</span>
       <span class="fm-sub" id="fmSub">الصافي بعد المصروف: بيتقرأ من المحاسب…</span>
+    </div>
+  </section>
+
+  <section class="prices" id="prices">
+    <span class="kicker">أسعارنا · من غير لف ودوران</span>
+    <h2>مستويين. والأرقام زي ما هي.</h2>
+    <p class="rep-lede">عيادة أو محل صغير؟ المستوى الأول. شركة أو تطبيق أو نظام؟ التاني. كل سطر فيه اللي بتاخده واللي بتدفعه.</p>
+
+    <div class="ptiers">
+      <div class="ptier">
+        <div class="ptier-head">
+          <div><b>مستوى الحملة</b><span>عيادات ومحلات صغيرة</span></div>
+          <span class="ptag">الأسرع</span>
+        </div>
+        <ul class="plist">
+          <li><span class="pname">منيو QR أو صفحة واحدة</span><span class="pval">٥٠٠<i>جنيه</i></span></li>
+          <li><span class="pname">موقع كامل</span><span class="pval">٢٬٥٠٠<i>جنيه</i></span></li>
+          <li><span class="pname">السكرتير<em>بيرد ويحجز ٢٤ ساعة</em></span><span class="pval">٣٠٠<i>جنيه شهرياً</i></span></li>
+          <li class="pbest"><span class="pname">الباقة<em>موقع كامل + السكرتير</em></span><span class="pval">٢٬٥٠٠<i>+ ٣٠٠ شهرياً</i></span></li>
+        </ul>
+      </div>
+
+      <div class="ptier">
+        <div class="ptier-head">
+          <div><b>مستوى الكتالوج</b><span>شركات وتطبيقات وأنظمة</span></div>
+          <span class="ptag alt">الأكبر</span>
+        </div>
+        <ul class="plist">
+          <li><span class="pname">صفحة هبوط</span><span class="pval">١٬٥٠٠<i>جنيه</i></span></li>
+          <li><span class="pname">موقع تعريفي</span><span class="pval">٢٬٥٠٠<i>جنيه</i></span></li>
+          <li><span class="pname">موقع شركة</span><span class="pval">٣٬٥٠٠<i>جنيه</i></span></li>
+          <li><span class="pname">متجر إلكتروني</span><span class="pval">٦٬٥٠٠<i>جنيه</i></span></li>
+          <li><span class="pname">منصة حجز</span><span class="pval">٦٬٠٠٠<i>جنيه</i></span></li>
+          <li><span class="pname">تطبيق أندرويد بسيط</span><span class="pval">٥٬٠٠٠<i>جنيه</i></span></li>
+          <li><span class="pname">نظام إدارة عيادة</span><span class="pval">٦٬٠٠٠<i>جنيه</i></span></li>
+          <li><span class="pname">صيانة شهرية<em>حسب حجم الموقع</em></span><span class="pmulti"><b>٣٠٠</b><s>/</s><b>٥٠٠</b><s>/</s><b>٩٠٠</b><i>شهرياً</i></span></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="pfoot">
+      <b>الأسعار استرشادية وتتحدد في العقد.</b>
+      <span>السكرتير والصيانة بيتحاسبوا شهري، والباقي مرة واحدة. الدفع على إنستاباي أو كاش.</span>
+      <a class="pcta" href="https://wa.me/201055365106" target="_blank" rel="noopener">اسأل على الأسعار على واتساب</a>
     </div>
   </section>
 
@@ -951,7 +1035,14 @@ const OFFICES=[
       'صفحة فيسبوك TITAN Digital',
       'لينكدإن: Abdullah Sayed — Founder at TITAN Digital'
     ],
-    src:'المصدر: <b>قناة يوتيوب @TITANDigitalEG</b> — ٢٠ ديسمبر ٢٠٢٦'
+    table:'<table class="mtab"><thead><tr><th>القناة</th><th>الرقم</th><th>التاريخ</th></tr></thead><tbody>'+
+      '<tr><td>يوتيوب @TITANDigitalEG</td><td class="n">١٦ فيديو · ١٢ مشترك</td><td>٢٠ ديسمبر</td></tr>'+
+      '<tr><td>واتساب — رسايل اتبعتت</td><td class="n">١٨٠ (تقريبًا)</td><td>٣ ← ٢٠ ديسمبر</td></tr>'+
+      '<tr><td>شركات ردّت</td><td class="n">١٣</td><td>٢٠ ديسمبر</td></tr>'+
+      '<tr><td>إيميل بره مصر + متابعات</td><td class="n">١٧ + ١٥ · ٠ رد</td><td>١ ← ٦ ديسمبر</td></tr>'+
+      '<tr><td>فيسبوك · تيك توك · لينكدإن</td><td class="n">منشورات</td><td>الأرقام مش متسجلة — غير معروف</td></tr>'+
+      '</tbody></table>',
+    src:'المصدر: <b>قناة يوتيوب @TITANDigitalEG</b> · <b>سجل التواصل</b> (الدفعات من ٣ لـ٢٠ ديسمبر) — ٢٠ ديسمبر ٢٠٢٦'
   },
   {
     id:'ops', name:'التشغيل', icon:'kanban', tone:'gold', num:'٦٠', unit:'مهمة مفتوحة',
@@ -1043,7 +1134,7 @@ function openSheet(o){
   $('#sheetIcon').innerHTML=ICO[o.icon];
   $('#sheetTitle').textContent=o.name+' — '+o.num+' '+o.unit;
   $('#sheetSub').textContent='دوس بره عشان تقفل';
-  $('#sheetList').innerHTML=o.items.map(i=>'<li>'+i+'</li>').join('');
+  $('#sheetList').innerHTML=o.items.map(i=>'<li>'+i+'</li>').join('')+(o.table?'<li class="tabwrap">'+o.table+'</li>':'');
   $('#sheetSrc').innerHTML=o.src;
   sheetWrap.hidden=false;
   document.body.style.overflow='hidden';
