@@ -455,7 +455,7 @@ footer .fine{margin-top:10px; line-height:1.7}
       <span>مكتب تيتان · TITAN Digital</span>
     </span>
   </div>
-  <span class="live"><i class="dot pulse"></i> ١٠ مكاتب شغالة</span>
+  <span class="live"><i class="dot pulse"></i> ١١ مكتب شغال</span>
 </header>
 
 <main class="wrap">
@@ -658,8 +658,8 @@ footer .fine{margin-top:10px; line-height:1.7}
   </section>
 
   <div class="section-head">
-    <h3>المكاتب العشرة</h3>
-    <span>دوس على أي مكتب</span>
+    <h3>الأدوار</h3>
+    <span>١١ دور · دوس على أي واحد</span>
   </div>
   <div class="grid" id="grid"></div>
 
@@ -1050,7 +1050,7 @@ const OFFICES=[
       'موقع د. زياد خليل (تقويم أسنان) — أول موقع متسلّم لعميل دافع',
       'كل صفحة بتتبني على مشكلة حقيقية في النشاط، مش قالب فاضي'
     ],
-    src:'المصدر: <b>GitHub / titan-digital-demos</b> (٦٤ صفحة) + <b>titan-clinics.surge.sh</b> (١٨ موقع) — ٢٠ ديسمبر ٢٠٢٦'
+    src:'المصدر: <b>GitHub / titan-digital-demos</b> — عدد الصفحات بيتقرأ من المستودع مباشرة + <b>titan-clinics.surge.sh</b> (١٨ موقع) — ٢٠ ديسمبر ٢٠٢٦'
   },
   {
     id:'cto', name:'المدير الفني', icon:'code', tone:'', num:'١٢', unit:'نظام',
@@ -1063,7 +1063,18 @@ const OFFICES=[
       'أركن — مولّد صفحات هبوط · QR منيو · TITAN Reviews',
       'NILEX (تست نت) · MED FIND — دليل صيدليات'
     ],
-    src:'المصدر: <b>GitHub abdallanai369-lgtm</b> — ٤٩ مستودع عام، ٢٠ ديسمبر ٢٠٢٦'
+    src:'المصدر: <b>GitHub abdallanai369-lgtm</b> — عدد المستودعات بيتقرأ من GitHub مباشرة'
+  },
+  {
+    id:'expert', name:'الخبير التقني', icon:'code', tone:'gold', num:'١٢', unit:'الدور',
+    sub:'بيقرا الطلب ويبني اللي محتاجه: تطبيق، موقع، نظام، أو ربط — ويعدّل على الشغل القديم بدل تكرار القوالب',
+    items:[
+      'الدور رقم ١٢ في الشركة: مسؤول البناء التقني لأي طلب جديد',
+      'بياخد احتياج العميل زي ما هو ويحوّله لبناء: تطبيق أندرويد، موقع، نظام إدارة، أو ربط بين أنظمتين',
+      'بيعدّل ويضيف على الشغل اللي اتبنى قبل كده (المحاسب، السكرتير، المواقع) بدل ما يعيد بناء قالب جديد',
+      'لسه مفيش رقم ليه — أول ما يبني أول حاجة، رقمها وتاريخها يتحطوا هنا'
+    ],
+    src:'<b>الدور ١٢</b> — اتضاف ٢٠ ديسمبر ٢٠٢٦ بقرار صاحب الشركة · مفيش رقم متسجل ليه لحد دلوقتي'
   },
   {
     id:'marketing', name:'التسويق', icon:'mega', tone:'', num:'١٦', unit:'فيديو منشور',
@@ -1523,6 +1534,8 @@ if(location.search.indexOf('scrolltest')>-1){
     var lv=document.querySelector('.lv[data-lv="'+id+'"]');
     if(lv){ lv.textContent='٢٠ ديسمبر'; lv.className='lv off'; }
   });
+  var exlv=document.querySelector('.lv[data-lv="expert"]');
+  if(exlv){ exlv.textContent='الدور ١٢'; exlv.className='lv off'; }
   setTimeout(setBar,7000);
 })();
 
@@ -1606,6 +1619,24 @@ if(location.search.indexOf('selftest')>-1){
     });
   }
 
+  var DATA_URL='https://raw.githubusercontent.com/abdallanai369-lgtm/titan-os/main/data.json';
+  var MO2=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+  function stamp(iso){
+    var w=new Date(iso); if(isNaN(w.getTime())) return iso;
+    return ar2(w.getDate())+' '+MO2[w.getMonth()]+' '+ar2(w.getHours()%12===0?12:w.getHours()%12)+':'+ar2(String(w.getMinutes()).padStart(2,'0'))+(w.getHours()<12?' ص':' م');
+  }
+  function drow(name, pick, label){
+    return {name:name, run:function(){
+      return get(DATA_URL,8000).then(function(x){
+        if(x.status!==200) return {ok:false, ev:'ملف الأرقام رد HTTP '+nm(x.status), need:'ينقصه: data.json على main'};
+        var d; try{ d=JSON.parse(x.body); }catch(e){ return {ok:false, ev:'ملف الأرقام مش مقروء', need:'ينقصه: data.json سليم'}; }
+        var v=pick(d);
+        if(v==null) return {ok:false, ev:'الملف موجود بس مفيش '+label, need:'ينقصه: مفتاح '+label+' في data.json'};
+        return {ok:true, ev:'data.json · '+label+' = '+nm(v)+(d.updated_at?' · آخر تحديث '+stamp(d.updated_at):'')};
+      }).catch(function(){ return {ok:false, ev:'مفيش رد من data.json', need:'ينقصه: data.json على main'}; });
+    }};
+  }
+
   var CHECKS=[
     {name:'المحاسب', run:function(){
       return get('https://titan-accountant.mamdabdallah8.workers.dev/api/public-summary').then(function(x){
@@ -1660,11 +1691,12 @@ if(location.search.indexOf('selftest')>-1){
         : {ok:false, ev:'القسم مش مكتمل ('+nm(rows)+' سعر)', need:'ينقصه: الصفحة تتحمل كاملة'});
     }},
 
-    {name:'الباحث', fixed:{ok:false, ev:'مفيش مصدر آلي — الرقم متسجل بتاريخ ٢٠ ديسمبر ٢٠٢٦', need:'ينقصه: endpoint لسجل فحص المواقع (مفيش سيرفر ليه دلوقتي)'}},
-    {name:'التسويق', fixed:{ok:false, ev:'مفيش مصدر آلي — الأرقام متسجلة بتاريخ ٢٠ ديسمبر ٢٠٢٦', need:'ينقصه: endpoint لعدّاد يوتيوب أو لسجل الرسايل'}},
-    {name:'التشغيل', fixed:{ok:false, ev:'مفيش مصدر آلي — الرقم متسجل ٢٠ ديسمبر ٢٠٢٦، ٥:٢٧ م', need:'ينقصه: API عام لقائمة المهام'}},
-    {name:'الذاكرة', fixed:{ok:false, ev:'مفيش مصدر آلي — عدد الملفات متسجل ٢٠ ديسمبر ٢٠٢٦', need:'ينقصه: عدّاد ملفات من السيرفر'}},
-    {name:'الـ HR', fixed:{ok:false, ev:'مفيش مصدر آلي — سجل الوكلاء متسجل ٢٠ ديسمبر ٢٠٢٦', need:'ينقصه: سجل الوكلاء على السيرفر'}}
+    drow('الباحث', function(d){ return d.search && d.search.audited; }, 'موقع اتفحص'),
+    drow('التسويق', function(d){ return d.marketing && d.marketing.published; }, 'فيديو منشور'),
+    drow('التشغيل', function(d){ return d.ops && d.ops.open_tasks; }, 'مهمة مفتوحة'),
+    drow('الذاكرة', function(d){ return d.memory && d.memory.files; }, 'ملف'),
+    drow('الـ HR', function(d){ return d.hr && d.hr.agents_live; }, 'وكيل شغال الأسبوع ده'),
+    {name:'الخبير التقني (الدور ١٢)', fixed:{ok:false, ev:'الدور اتضاف ٢٠ ديسمبر — لسه ما بناش حاجة، فمفيش رقم', need:'ينقصه: أول بناء حقيقي + رقمه يتسجل في data.json'}}
   ];
 
   function row(name){
