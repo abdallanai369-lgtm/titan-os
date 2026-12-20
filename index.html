@@ -1235,6 +1235,22 @@ if(location.search.indexOf('scrolltest')>-1){
   var live={gh:false,acc:false,sec:false};
 
   function ar(n){ return toAr(new Intl.NumberFormat('en-US').format(Math.round(Number(n)||0))); }
+  function arPlural(n){
+    n=Math.round(Number(n)||0);
+    if(n===0) return 'صفر مواعيد';
+    if(n===1) return 'ميعاد واحد';
+    if(n===2) return 'ميعادين';
+    if(n<=10) return toAr(n)+' مواعيد';
+    return toAr(n)+' ميعاد';
+  }
+  function clinicsPlural(n){
+    n=Math.round(Number(n)||0);
+    if(n===0) return 'مفيش عيادات';
+    if(n===1) return 'عيادة واحدة';
+    if(n===2) return 'عيادتين';
+    if(n<=10) return toAr(n)+' عيادات';
+    return toAr(n)+' عيادة';
+  }
   function arMoney(n){
     var v=Number(n)||0;
     var s=new Intl.NumberFormat('en-US',{minimumFractionDigits:(v%1?2:0),maximumFractionDigits:2}).format(v);
@@ -1275,17 +1291,18 @@ if(location.search.indexOf('scrolltest')>-1){
     var fb=document.getElementById('fmBig'); if(fb) fb.textContent=arMoney(a.income!=null?a.income:net);
     var fs=document.getElementById('fmSub');
     if(fs) fs.textContent='الصافي بعد المصروف: '+arMoney(net)+' · دخل '+arMoney(a.income||0)+' · مصروف '+arMoney(a.expense||0)+(a.txs!=null?' · '+ar(a.txs)+' حركة':'');
-    var fa=document.getElementById('fAcc'); if(fa) fa.querySelector('span').textContent='المحاسب على السيرفر · حي '+clock();
+    var fa=document.getElementById('fAcc'); if(fa) fa.querySelector('span').textContent='المحاسب على السيرفر · حي الآن '+clock();
     return true;
   }
   function applySecretary(x){
     if(!x || (x.appointments==null && x.clinics==null)) return false;
     live.sec=true;
-    setCard('secretary', ar(x.appointments||0), 'ميعاد محجوز',
-      (x.clinics!=null?ar(x.clinics)+' عيادة على السيرفر':'سكرتير شغال على السيرفر')+' — دوس وجرّبه',
+    var ap=Math.round(Number(x.appointments)||0);
+    setCard('secretary', ar(ap), (ap===1?'ميعاد محجوز':'مواعيد محجوزة'),
+      (x.clinics!=null?clinicsPlural(x.clinics)+' على السيرفر':'سكرتير شغال على السيرفر')+' — دوس وجرّبه',
       'حي · '+clock(), true);
     var fap=document.getElementById('fAppts');
-    if(fap) fap.querySelector('span').textContent='السكرتير سجّل '+ar(x.appointments||0)+' ميعاد'+(x.clinics!=null?' على '+ar(x.clinics)+' عيادة':'')+' · حي '+clock();
+    if(fap) fap.querySelector('span').textContent='السكرتير سجّل '+arPlural(x.appointments||0)+(x.clinics!=null?' على '+clinicsPlural(x.clinics):'')+' · حي '+clock();
     return true;
   }
 
