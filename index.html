@@ -409,6 +409,33 @@ footer .fine{margin-top:10px; line-height:1.7}
 .mtab tr:last-child td{border-bottom:0}
 .sheet li.tabwrap{padding:2px 0 0; border-bottom:0; display:block}
 .sheet li.tabwrap::before{display:none}
+/* ---------- test all ---------- */
+.testall{margin:6px 0 20px; border:1px solid var(--line); border-radius:22px; padding:16px;
+  background:linear-gradient(180deg, rgba(61,220,151,.06), rgba(255,255,255,.012) 50%, rgba(255,255,255,0))}
+.testall h2{margin:6px 0 0; font-size:19px; font-weight:900}
+.testall p{margin:6px 0 0; font-size:12px; color:var(--dim); line-height:1.7}
+.ta-btn{display:block; width:100%; margin-top:13px; padding:14px; border:0; border-radius:14px;
+  font-family:inherit; font-size:15px; font-weight:900; color:#04140d; cursor:pointer;
+  background:linear-gradient(180deg,#45e3a0,#2fc384); box-shadow:0 10px 24px -14px rgba(61,220,151,.9)}
+.ta-btn:active{transform:translateY(1px)}
+.ta-btn[disabled]{opacity:.65}
+.ta-list{list-style:none; margin:14px 0 0; padding:0; display:flex; flex-direction:column; gap:7px}
+.ta-list li{display:flex; gap:9px; align-items:flex-start; background:#0a1119; border:1px solid #18222e;
+  border-radius:13px; padding:10px 11px}
+.ta-ic{flex:0 0 auto; width:20px; height:20px; border-radius:7px; display:grid; place-items:center;
+  font-size:12px; font-weight:900; line-height:1}
+.ta-ic.ok{background:rgba(61,220,151,.16); color:#3ddc97; border:1px solid rgba(61,220,151,.35)}
+.ta-ic.no{background:rgba(255,99,99,.14); color:#ff7676; border:1px solid rgba(255,99,99,.32)}
+.ta-ic.wait{background:rgba(255,255,255,.06); color:var(--dim2); border:1px solid var(--line2)}
+.ta-body{flex:1; min-width:0}
+.ta-name{display:block; font-size:13px; font-weight:800; color:#e6eef7}
+.ta-ev{display:block; font-size:10.5px; color:var(--dim2); margin-top:2px; line-height:1.6; word-break:break-word}
+.ta-need{display:block; font-size:10.5px; color:#d9bd8c; margin-top:3px; line-height:1.6}
+.ta-sum{margin-top:13px; padding:13px; border-radius:14px; text-align:center;
+  background:radial-gradient(360px 140px at 50% -30%, rgba(240,194,116,.2), transparent 70%), #0b1119;
+  border:1px solid #3a2a1e}
+.ta-sum b{display:block; font-size:24px; font-weight:900; color:#fff; letter-spacing:-.5px}
+.ta-sum span{display:block; font-size:10.5px; color:var(--dim2); margin-top:3px}
 </style>
 </head>
 <body>
@@ -443,6 +470,15 @@ footer .fine{margin-top:10px; line-height:1.7}
     <div class="livebar" id="livebar"><i class="dot pulse"></i><span>بجرّب أوصل لمصادر الأرقام…</span></div>
   </section>
 
+
+  <section class="testall" id="testall">
+    <span class="kicker">اختبار حقيقي · من مصادره</span>
+    <h2>اختبر الكل</h2>
+    <p>دوس مرة واحدة. كل مكتب بيتفحص من مصدره الحقيقي دلوقتي: السيرفر بيرد إيه، والرقم اللي رجع كام. واللي مش ليه مصدر آلي بيقول كده صريح.</p>
+    <button class="ta-btn" id="taRun" type="button">اختبر الكل</button>
+    <ol class="ta-list" id="taList" hidden></ol>
+    <div class="ta-sum" id="taSum" hidden></div>
+  </section>
 
   <section class="report" id="report">
     <span class="kicker">تقرير السوق · ٢٠ ديسمبر</span>
@@ -1483,6 +1519,128 @@ if(location.search.indexOf('selftest')>-1){
   document.title='SELFTEST';
 }
 })();
-</script>
-</body>
+
+/* ============ test all (real checks) ============ */
+(function(){
+  var btn=document.getElementById('taRun');
+  if(!btn) return;
+  var list=document.getElementById('taList'), sumEl=document.getElementById('taSum'), busy=false;
+
+  function nm(n){ return toAr(new Intl.NumberFormat('en-US').format(Math.round(Number(n)||0))); }
+  function mn(n){ var v=Number(n)||0; return toAr(new Intl.NumberFormat('en-US',{minimumFractionDigits:(v%1?2:0),maximumFractionDigits:2}).format(v)); }
+  function nowClock(){ var d=new Date(); return toAr(d.getHours()%12===0?12:d.getHours()%12)+':'+toAr(String(d.getMinutes()).padStart(2,'0'))+(d.getHours()<12?' ص':' م'); }
+
+  function get(url,ms){
+    var c=new AbortController(), t=setTimeout(function(){c.abort();},ms||7000);
+    return fetch(url,{signal:c.signal,cache:'no-store',headers:{'accept':'application/json'}}).then(function(r){
+      clearTimeout(t);
+      return r.text().then(function(body){ return {status:r.status, body:body}; });
+    });
+  }
+
+  var CHECKS=[
+    {name:'المحاسب', run:function(){
+      return get('https://titan-accountant.mamdabdallah8.workers.dev/api/public-summary').then(function(x){
+        if(x.status!==200) return {ok:false, ev:'اللينك رد HTTP '+nm(x.status), need:'السيرفر مش راد على /api/public-summary'};
+        var d; try{ d=JSON.parse(x.body); }catch(e){ return {ok:false, ev:'رد '+nm(x.status)+' بس مش JSON', need:'الرد مش أرقام'}; }
+        if(typeof d.income!=='number'||typeof d.net!=='number') return {ok:false, ev:'رد '+nm(x.status)+' بس مفيش دخل/صافي', need:'الرد مش فيه أرقام'};
+        return {ok:true, ev:'HTTP 200 · دخل '+mn(d.income)+' · صافي '+mn(d.net)+' · '+nm(d.txs)+' حركة'};
+      }).catch(function(){ return {ok:false, ev:'مفيش رد خالص', need:'مقدرتش أوصل للسيرفر'}; });
+    }},
+
+    {name:'السكرتير', run:function(){
+      return get('https://titan-secretary.mamdabdallah8.workers.dev/api/public-summary').then(function(x){
+        if(x.status!==200) return {ok:false, ev:'اللينك رد HTTP '+nm(x.status), need:'السيرفر مش راد على /api/public-summary'};
+        var d; try{ d=JSON.parse(x.body); }catch(e){ return {ok:false, ev:'رد '+nm(x.status)+' بس مش JSON', need:'الرد مش أرقام'}; }
+        if(typeof d.appointments!=='number') return {ok:false, ev:'رد '+nm(x.status)+' بس مفيش عدد مواعيد', need:'الرد مش فيه عدد المواعيد'};
+        return {ok:true, ev:'HTTP 200 · '+nm(d.appointments)+' مواعيد محجوزة على '+nm(d.clinics)+' عيادة'};
+      }).catch(function(){ return {ok:false, ev:'مفيش رد خالص', need:'مقدرتش أوصل للسيرفر'}; });
+    }},
+
+    {name:'المدير الفني', run:function(){
+      return get('https://api.github.com/users/abdallanai369-lgtm').then(function(x){
+        if(x.status!==200) return {ok:false, ev:'GitHub رد HTTP '+nm(x.status), need:'حد طلبات GitHub أو الحساب مش متاح'};
+        var d; try{ d=JSON.parse(x.body); }catch(e){ return {ok:false, ev:'رد مش JSON', need:'الرد مش مقروء'}; }
+        if(typeof d.public_repos!=='number') return {ok:false, ev:'رد '+nm(x.status)+' بس مفيش عدد مستودعات', need:'الرد مش فيه عدد'};
+        return {ok:true, ev:'GitHub رجّع '+nm(d.public_repos)+' مستودع'};
+      }).catch(function(){ return {ok:false, ev:'مفيش رد من GitHub', need:'مقدرتش أوصل لـ GitHub'}; });
+    }},
+
+    {name:'المصمم', run:function(){
+      return get('https://api.github.com/repos/abdallanai369-lgtm/titan-digital-demos/git/trees/main?recursive=1',9000).then(function(x){
+        if(x.status!==200) return {ok:false, ev:'GitHub رد HTTP '+nm(x.status), need:'حد طلبات GitHub أو المستودع مش متاح'};
+        var d; try{ d=JSON.parse(x.body); }catch(e){ return {ok:false, ev:'رد مش JSON', need:'الرد مش مقروء'}; }
+        var n=(d.tree||[]).filter(function(f){ return /\/index\.html$/.test(f.path); }).length;
+        if(!n) return {ok:false, ev:'الرد مفيش فيه صفحات', need:'شجرة المستودع رجعت فاضية'};
+        return {ok:true, ev:'GitHub رجّع '+nm(n)+' صفحة ديمو في المستودع'};
+      }).catch(function(){ return {ok:false, ev:'مفيش رد من GitHub', need:'مقدرتش أوصل للمستودع'}; });
+    }},
+
+    {name:'المكتب (الصفحة)', run:function(){
+      var cards=document.querySelectorAll('.card').length;
+      var ok=document.readyState!=='loading'&&!!document.title&&cards>=10;
+      return Promise.resolve(ok
+        ? {ok:true, ev:'الصفحة اتحملت · '+nm(cards)+' كارت مكتب ظاهر · «'+document.title+'»'}
+        : {ok:false, ev:'الصفحة ناقصة ('+nm(cards)+' كارت)', need:'الصفحة تتحمل كاملة'});
+    }},
+
+    {name:'الأسعار (القسم الجديد)', run:function(){
+      var p=document.getElementById('prices');
+      var rows=p?p.querySelectorAll('.plist li').length:0;
+      return Promise.resolve(rows>=12
+        ? {ok:true, ev:'قسم الأسعار ظاهر · '+nm(rows)+' سعر على الصفحة'}
+        : {ok:false, ev:'القسم مش مكتمل ('+nm(rows)+' سعر)', need:'الصفحة تتحمل كاملة'});
+    }},
+
+    {name:'الباحث', fixed:{ok:false, ev:'مفيش مصدر آلي — الرقم متسجل بتاريخ ٢٠ ديسمبر ٢٠٢٦', need:'ينقصه: endpoint لسجل فحص المواقع (مفيش سيرفر ليه دلوقتي)'}},
+    {name:'التسويق', fixed:{ok:false, ev:'مفيش مصدر آلي — الأرقام متسجلة بتاريخ ٢٠ ديسمبر ٢٠٢٦', need:'ينقصه: endpoint لعدّاد يوتيوب أو لسجل الرسايل'}},
+    {name:'التشغيل', fixed:{ok:false, ev:'مفيش مصدر آلي — الرقم متسجل ٢٠ ديسمبر ٢٠٢٦، ٥:٢٧ م', need:'ينقصه: API عام لقائمة المهام'}},
+    {name:'الذاكرة', fixed:{ok:false, ev:'مفيش مصدر آلي — عدد الملفات متسجل ٢٠ ديسمبر ٢٠٢٦', need:'ينقصه: عدّاد ملفات من السيرفر'}},
+    {name:'الـ HR', fixed:{ok:false, ev:'مفيش مصدر آلي — سجل الوكلاء متسجل ٢٠ ديسمبر ٢٠٢٦', need:'ينقصه: سجل الوكلاء على السيرفر'}}
+  ];
+
+  function row(name){
+    var li=document.createElement('li');
+    li.innerHTML='<span class="ta-ic wait">·</span><span class="ta-body"><span class="ta-name">'+name+'</span>'+
+      '<span class="ta-ev">بيفحص…</span></span>';
+    list.appendChild(li);
+    return li;
+  }
+  function paint(li,res){
+    var ic=li.querySelector('.ta-ic'), ev=li.querySelector('.ta-ev');
+    ic.className='ta-ic '+(res.ok?'ok':'no');
+    ic.textContent=res.ok?'✓':'✕';
+    ev.textContent=res.ev||'';
+    var need=li.querySelector('.ta-need');
+    if(!res.ok && res.need){
+      if(!need){ need=document.createElement('span'); need.className='ta-need'; li.querySelector('.ta-body').appendChild(need); }
+      need.textContent=res.need;
+    }
+  }
+
+  btn.addEventListener('click',function(){
+    if(busy) return;
+    busy=true; btn.disabled=true; btn.textContent='بيفحص…';
+    list.hidden=false; list.innerHTML=''; sumEl.hidden=true;
+    var done=0, okCount=0;
+    CHECKS.forEach(function(c){
+      var li=row(c.name);
+      var p;
+      if(c.fixed){ p=Promise.resolve(c.fixed); }
+      else { try{ p=c.run(); }catch(e){ p=Promise.resolve({ok:false, ev:'الفحص وقع', need:'خطأ في الصفحة'}); } }
+      p.then(function(res){ paint(li,res); }).catch(function(){ paint(li,{ok:false, ev:'الفحص وقع', need:'خطأ في الصفحة'}); })
+       .then(function(){
+          done++;
+          if(li.querySelector('.ta-ic').classList.contains('ok')) okCount++;
+          if(done===CHECKS.length){
+            sumEl.hidden=false;
+            sumEl.innerHTML='<b>'+nm(okCount)+' من '+nm(CHECKS.length)+' شغالين</b><span>الفحص اتعمل '+nowClock()+' · والباقي مكتوب جنبه إيه اللي ناقصه</span>';
+            btn.disabled=false; btn.textContent='اختبر تاني'; busy=false;
+          }
+       });
+    });
+  });
+})();
+
+</script></body>
 </html>
