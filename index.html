@@ -1525,13 +1525,14 @@ if(location.search.indexOf('selftest')>-1){
   var btn=document.getElementById('taRun');
   if(!btn) return;
   var list=document.getElementById('taList'), sumEl=document.getElementById('taSum'), busy=false;
-
-  function nm(n){ return toAr(new Intl.NumberFormat('en-US').format(Math.round(Number(n)||0))); }
-  function mn(n){ var v=Number(n)||0; return toAr(new Intl.NumberFormat('en-US',{minimumFractionDigits:(v%1?2:0),maximumFractionDigits:2}).format(v)); }
-  function nowClock(){ var d=new Date(); return toAr(d.getHours()%12===0?12:d.getHours()%12)+':'+toAr(String(d.getMinutes()).padStart(2,'0'))+(d.getHours()<12?' ص':' م'); }
+  var AR2='٠١٢٣٤٥٦٧٨٩';
+  function ar2(s){ return String(s).replace(/[0-9]/g,function(d){ return AR2[+d]; }); }
+  function nm(n){ return ar2(new Intl.NumberFormat('en-US').format(Math.round(Number(n)||0))); }
+  function mn(n){ var v=Number(n)||0; return ar2(new Intl.NumberFormat('en-US',{minimumFractionDigits:(v%1?2:0),maximumFractionDigits:2}).format(v)); }
+  function nowClock(){ var d=new Date(); return ar2(d.getHours()%12===0?12:d.getHours()%12)+':'+ar2(String(d.getMinutes()).padStart(2,'0'))+(d.getHours()<12?' ص':' م'); }
 
   function get(url,ms){
-    var c=new AbortController(), t=setTimeout(function(){c.abort();},ms||7000);
+    var c=new AbortController(), t=setTimeout(function(){c.abort();},ms||8000);
     return fetch(url,{signal:c.signal,cache:'no-store',headers:{'accept':'application/json'}}).then(function(r){
       clearTimeout(t);
       return r.text().then(function(body){ return {status:r.status, body:body}; });
@@ -1541,39 +1542,39 @@ if(location.search.indexOf('selftest')>-1){
   var CHECKS=[
     {name:'المحاسب', run:function(){
       return get('https://titan-accountant.mamdabdallah8.workers.dev/api/public-summary').then(function(x){
-        if(x.status!==200) return {ok:false, ev:'اللينك رد HTTP '+nm(x.status), need:'السيرفر مش راد على /api/public-summary'};
-        var d; try{ d=JSON.parse(x.body); }catch(e){ return {ok:false, ev:'رد '+nm(x.status)+' بس مش JSON', need:'الرد مش أرقام'}; }
-        if(typeof d.income!=='number'||typeof d.net!=='number') return {ok:false, ev:'رد '+nm(x.status)+' بس مفيش دخل/صافي', need:'الرد مش فيه أرقام'};
+        if(x.status!==200) return {ok:false, ev:'اللينك رد HTTP '+nm(x.status), need:'ينقصه: السيرفر مش راد على /api/public-summary'};
+        var d; try{ d=JSON.parse(x.body); }catch(e){ return {ok:false, ev:'رد '+nm(x.status)+' بس مش JSON', need:'ينقصه: الرد مش أرقام'}; }
+        if(typeof d.income!=='number'||typeof d.net!=='number') return {ok:false, ev:'رد '+nm(x.status)+' بس مفيش دخل/صافي', need:'ينقصه: الرد مش فيه أرقام'};
         return {ok:true, ev:'HTTP 200 · دخل '+mn(d.income)+' · صافي '+mn(d.net)+' · '+nm(d.txs)+' حركة'};
-      }).catch(function(){ return {ok:false, ev:'مفيش رد خالص', need:'مقدرتش أوصل للسيرفر'}; });
+      }).catch(function(){ return {ok:false, ev:'مفيش رد خالص', need:'ينقصه: مقدرتش أوصل للسيرفر'}; });
     }},
 
     {name:'السكرتير', run:function(){
       return get('https://titan-secretary.mamdabdallah8.workers.dev/api/public-summary').then(function(x){
-        if(x.status!==200) return {ok:false, ev:'اللينك رد HTTP '+nm(x.status), need:'السيرفر مش راد على /api/public-summary'};
-        var d; try{ d=JSON.parse(x.body); }catch(e){ return {ok:false, ev:'رد '+nm(x.status)+' بس مش JSON', need:'الرد مش أرقام'}; }
-        if(typeof d.appointments!=='number') return {ok:false, ev:'رد '+nm(x.status)+' بس مفيش عدد مواعيد', need:'الرد مش فيه عدد المواعيد'};
+        if(x.status!==200) return {ok:false, ev:'اللينك رد HTTP '+nm(x.status), need:'ينقصه: السيرفر مش راد على /api/public-summary'};
+        var d; try{ d=JSON.parse(x.body); }catch(e){ return {ok:false, ev:'رد '+nm(x.status)+' بس مش JSON', need:'ينقصه: الرد مش أرقام'}; }
+        if(typeof d.appointments!=='number') return {ok:false, ev:'رد '+nm(x.status)+' بس مفيش عدد مواعيد', need:'ينقصه: الرد مش فيه عدد المواعيد'};
         return {ok:true, ev:'HTTP 200 · '+nm(d.appointments)+' مواعيد محجوزة على '+nm(d.clinics)+' عيادة'};
-      }).catch(function(){ return {ok:false, ev:'مفيش رد خالص', need:'مقدرتش أوصل للسيرفر'}; });
+      }).catch(function(){ return {ok:false, ev:'مفيش رد خالص', need:'ينقصه: مقدرتش أوصل للسيرفر'}; });
     }},
 
     {name:'المدير الفني', run:function(){
       return get('https://api.github.com/users/abdallanai369-lgtm').then(function(x){
-        if(x.status!==200) return {ok:false, ev:'GitHub رد HTTP '+nm(x.status), need:'حد طلبات GitHub أو الحساب مش متاح'};
-        var d; try{ d=JSON.parse(x.body); }catch(e){ return {ok:false, ev:'رد مش JSON', need:'الرد مش مقروء'}; }
-        if(typeof d.public_repos!=='number') return {ok:false, ev:'رد '+nm(x.status)+' بس مفيش عدد مستودعات', need:'الرد مش فيه عدد'};
+        if(x.status!==200) return {ok:false, ev:'GitHub رد HTTP '+nm(x.status), need:'ينقصه: حد طلبات GitHub أو الحساب مش متاح'};
+        var d; try{ d=JSON.parse(x.body); }catch(e){ return {ok:false, ev:'رد مش JSON', need:'ينقصه: الرد مش مقروء'}; }
+        if(typeof d.public_repos!=='number') return {ok:false, ev:'رد '+nm(x.status)+' بس مفيش عدد مستودعات', need:'ينقصه: الرد مش فيه عدد'};
         return {ok:true, ev:'GitHub رجّع '+nm(d.public_repos)+' مستودع'};
-      }).catch(function(){ return {ok:false, ev:'مفيش رد من GitHub', need:'مقدرتش أوصل لـ GitHub'}; });
+      }).catch(function(){ return {ok:false, ev:'مفيش رد من GitHub', need:'ينقصه: مقدرتش أوصل لـ GitHub'}; });
     }},
 
     {name:'المصمم', run:function(){
       return get('https://api.github.com/repos/abdallanai369-lgtm/titan-digital-demos/git/trees/main?recursive=1',9000).then(function(x){
-        if(x.status!==200) return {ok:false, ev:'GitHub رد HTTP '+nm(x.status), need:'حد طلبات GitHub أو المستودع مش متاح'};
-        var d; try{ d=JSON.parse(x.body); }catch(e){ return {ok:false, ev:'رد مش JSON', need:'الرد مش مقروء'}; }
+        if(x.status!==200) return {ok:false, ev:'GitHub رد HTTP '+nm(x.status), need:'ينقصه: حد طلبات GitHub أو المستودع مش متاح'};
+        var d; try{ d=JSON.parse(x.body); }catch(e){ return {ok:false, ev:'رد مش JSON', need:'ينقصه: الرد مش مقروء'}; }
         var n=(d.tree||[]).filter(function(f){ return /\/index\.html$/.test(f.path); }).length;
-        if(!n) return {ok:false, ev:'الرد مفيش فيه صفحات', need:'شجرة المستودع رجعت فاضية'};
+        if(!n) return {ok:false, ev:'الرد مفيش فيه صفحات', need:'ينقصه: شجرة المستودع رجعت فاضية'};
         return {ok:true, ev:'GitHub رجّع '+nm(n)+' صفحة ديمو في المستودع'};
-      }).catch(function(){ return {ok:false, ev:'مفيش رد من GitHub', need:'مقدرتش أوصل للمستودع'}; });
+      }).catch(function(){ return {ok:false, ev:'مفيش رد من GitHub', need:'ينقصه: مقدرتش أوصل للمستودع'}; });
     }},
 
     {name:'المكتب (الصفحة)', run:function(){
@@ -1581,7 +1582,7 @@ if(location.search.indexOf('selftest')>-1){
       var ok=document.readyState!=='loading'&&!!document.title&&cards>=10;
       return Promise.resolve(ok
         ? {ok:true, ev:'الصفحة اتحملت · '+nm(cards)+' كارت مكتب ظاهر · «'+document.title+'»'}
-        : {ok:false, ev:'الصفحة ناقصة ('+nm(cards)+' كارت)', need:'الصفحة تتحمل كاملة'});
+        : {ok:false, ev:'الصفحة ناقصة ('+nm(cards)+' كارت)', need:'ينقصه: الصفحة تتحمل كاملة'});
     }},
 
     {name:'الأسعار (القسم الجديد)', run:function(){
@@ -1589,7 +1590,7 @@ if(location.search.indexOf('selftest')>-1){
       var rows=p?p.querySelectorAll('.plist li').length:0;
       return Promise.resolve(rows>=12
         ? {ok:true, ev:'قسم الأسعار ظاهر · '+nm(rows)+' سعر على الصفحة'}
-        : {ok:false, ev:'القسم مش مكتمل ('+nm(rows)+' سعر)', need:'الصفحة تتحمل كاملة'});
+        : {ok:false, ev:'القسم مش مكتمل ('+nm(rows)+' سعر)', need:'ينقصه: الصفحة تتحمل كاملة'});
     }},
 
     {name:'الباحث', fixed:{ok:false, ev:'مفيش مصدر آلي — الرقم متسجل بتاريخ ٢٠ ديسمبر ٢٠٢٦', need:'ينقصه: endpoint لسجل فحص المواقع (مفيش سيرفر ليه دلوقتي)'}},
@@ -1611,8 +1612,8 @@ if(location.search.indexOf('selftest')>-1){
     ic.className='ta-ic '+(res.ok?'ok':'no');
     ic.textContent=res.ok?'✓':'✕';
     ev.textContent=res.ev||'';
-    var need=li.querySelector('.ta-need');
     if(!res.ok && res.need){
+      var need=li.querySelector('.ta-need');
       if(!need){ need=document.createElement('span'); need.className='ta-need'; li.querySelector('.ta-body').appendChild(need); }
       need.textContent=res.need;
     }
@@ -1627,14 +1628,17 @@ if(location.search.indexOf('selftest')>-1){
       var li=row(c.name);
       var p;
       if(c.fixed){ p=Promise.resolve(c.fixed); }
-      else { try{ p=c.run(); }catch(e){ p=Promise.resolve({ok:false, ev:'الفحص وقع', need:'خطأ في الصفحة'}); } }
-      p.then(function(res){ paint(li,res); }).catch(function(){ paint(li,{ok:false, ev:'الفحص وقع', need:'خطأ في الصفحة'}); })
+      else { try{ p=c.run(); }catch(e){ p=Promise.resolve({ok:false, ev:'الفحص وقع', need:'ينقصه: خطأ في الصفحة'}); } }
+      p.then(function(res){ try{ paint(li,res); }catch(e){ paint(li,{ok:false, ev:'الفحص وقع', need:'ينقصه: خطأ في الصفحة'}); } })
+       .catch(function(){ paint(li,{ok:false, ev:'الفحص وقع', need:'ينقصه: خطأ في الصفحة'}); })
        .then(function(){
           done++;
           if(li.querySelector('.ta-ic').classList.contains('ok')) okCount++;
           if(done===CHECKS.length){
-            sumEl.hidden=false;
-            sumEl.innerHTML='<b>'+nm(okCount)+' من '+nm(CHECKS.length)+' شغالين</b><span>الفحص اتعمل '+nowClock()+' · والباقي مكتوب جنبه إيه اللي ناقصه</span>';
+            try{
+              sumEl.hidden=false;
+              sumEl.innerHTML='<b>'+nm(okCount)+' من '+nm(CHECKS.length)+' شغالين</b><span>الفحص اتعمل '+nowClock()+' · والباقي مكتوب جنبه إيه اللي ناقصه</span>';
+            }catch(e){}
             btn.disabled=false; btn.textContent='اختبر تاني'; busy=false;
           }
        });
