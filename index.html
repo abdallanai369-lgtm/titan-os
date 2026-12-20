@@ -1121,6 +1121,11 @@ if(location.search.indexOf('scrolltest')>-1){
   var live={gh:false,acc:false,sec:false};
 
   function ar(n){ return toAr(new Intl.NumberFormat('en-US').format(Math.round(Number(n)||0))); }
+  function arMoney(n){
+    var v=Number(n)||0;
+    var s=new Intl.NumberFormat('en-US',{minimumFractionDigits:(v%1?2:0),maximumFractionDigits:2}).format(v);
+    return toAr(s);
+  }
   function clock(){ var d=new Date(); return toAr(d.getHours()%12===0?12:d.getHours()%12)+':'+toAr(String(d.getMinutes()).padStart(2,'0'))+(d.getHours()<12?' ص':' م'); }
   function getJSON(url,ms){
     var c=new AbortController(), t=setTimeout(function(){c.abort();},ms||6000);
@@ -1148,10 +1153,10 @@ if(location.search.indexOf('scrolltest')>-1){
     if(!a || (a.net==null && a.income==null)) return false;
     var net=(a.net!=null?a.net:(Number(a.income||0)-Number(a.expense||0)));
     live.acc=true;
-    setCard('accountant', ar(net), 'جنيه',
-      'دخل '+ar(a.income||0)+' · مصروف '+ar(a.expense||0)+(a.txs!=null?' · '+ar(a.txs)+' حركة':''),
+    setCard('accountant', arMoney(net), 'جنيه',
+      'دخل '+arMoney(a.income||0)+' · مصروف '+arMoney(a.expense||0)+(a.txs!=null?' · '+ar(a.txs)+' حركة':''),
       'حي · '+clock(), true);
-    var sn=document.getElementById('statNet'); if(sn) sn.textContent=ar(net);
+    var sn=document.getElementById('statNet'); if(sn) sn.textContent=arMoney(net);
     return true;
   }
   function applySecretary(x){
