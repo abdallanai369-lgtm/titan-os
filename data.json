@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-23T03:40:00+02:00",
+  "updated_at": "2026-12-24T03:08:00+02:00",
   "search": {
     "prospects": 101,
     "audited": 135
@@ -9,7 +9,7 @@
   },
   "marketing": {
     "published": 16,
-    "sent": 166,
+    "sent": 216,
     "replies": 17
   },
   "ops": {
